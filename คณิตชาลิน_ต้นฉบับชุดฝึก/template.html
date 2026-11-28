@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Itim;src:url(fonts/fontsource-itim/files/itim-thai-400-normal.woff2);unicode-range:U+0E00-0E7F}
+@font-face{font-family:Itim;src:url(fonts/fontsource-itim/files/itim-latin-400-normal.woff2)}
+@font-face{font-family:Sarabun;src:url(fonts/fontsource-sarabun/files/sarabun-thai-400-normal.woff2);font-weight:400;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Sarabun;src:url(fonts/fontsource-sarabun/files/sarabun-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Sarabun;src:url(fonts/fontsource-sarabun/files/sarabun-thai-700-normal.woff2);font-weight:700;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Sarabun;src:url(fonts/fontsource-sarabun/files/sarabun-latin-700-normal.woff2);font-weight:700}
+@page{size:A4;margin:11mm 12mm 14mm}
+:root{--ink:#4a2a3f;--rose:#e86a92;--rose-d:#c94f78;--rose2:#fde4ec;--rose3:#fff4f7;--line:#f6cfdc;--mint:#cdeee1;--butter:#ffe9a8;--lav:#e9e2fb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Sarabun,sans-serif;font-size:15.5px;line-height:1.6;color:var(--ink);background:#fff}
+.top{display:grid;grid-template-columns:116px 1fr;gap:12px;align-items:center;background:var(--rose2);border:2.5px solid var(--rose);border-radius:26px;padding:8px 16px 8px 6px;
+ background-image:radial-gradient(#fff 1.5px,transparent 1.6px);background-size:16px 16px}
+.top h1{font-family:Itim;font-weight:400;font-size:29px;margin:0;line-height:1.15}
+.top .sub{font-family:Itim;font-size:14.5px;color:var(--rose-d)}
+.chips{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.chip{font-family:Itim;font-size:14px;background:#fff;border:2px solid var(--rose);border-radius:99px;padding:0 12px}
+.meta{display:grid;grid-template-columns:1.4fr 1fr 1.1fr;gap:10px;margin:10px 0 6px}
+.field{background:#fff;border:2px dashed #f3b4c8;border-radius:16px;padding:6px 12px;font-family:Itim;font-size:15px;min-height:40px;display:flex;align-items:center;gap:4px}
+.bubble{display:flex;gap:8px;align-items:center;margin:2px 0 4px}
+.say{background:#fff;border:2.5px solid var(--mint);border-radius:18px;padding:7px 14px;font-size:14.5px;position:relative}
+.say:before{content:"";position:absolute;left:-13px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:9px solid var(--mint)}
+.lvrow{display:flex;align-items:flex-end;gap:6px;margin:12px 0 8px;break-after:avoid}
+.lv{display:inline-flex;align-items:center;gap:8px;font-family:Itim;font-size:19px;border-radius:14px 14px 14px 4px;padding:3px 16px 3px 12px}
+.lv small{font-size:14px;opacity:.75}
+.lv1{background:var(--butter);box-shadow:3px 3px 0 #f1cf6a}
+.lv2{background:var(--mint);box-shadow:3px 3px 0 #9fd8c2}
+.lv3{background:#ffc9d9;box-shadow:3px 3px 0 #f19ab6}
+.q{position:relative;background:#fff;border:2.5px solid var(--line);border-radius:20px;padding:10px 14px 10px 58px;margin-bottom:10px;break-inside:avoid;min-height:128px;display:flex;flex-direction:column}
+.num{position:absolute;left:10px;top:10px;width:38px;height:38px;border-radius:50%;background:var(--rose);color:#fff;font-family:Itim;font-size:20px;display:grid;place-items:center;box-shadow:0 3px 0 var(--rose-d)}
+.q p{margin:0 0 6px}
+.ans{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:8px;font-family:Itim;font-size:16px;color:var(--rose-d)}
+.box{width:100px;height:34px;border:2.5px solid var(--rose);border-radius:12px;background:var(--rose3)}
+.box.s{width:52px}
+svg.i{vertical-align:middle;margin-right:2px}
+.fig{display:block;margin:4px 0 6px}
+table.pg{border-collapse:separate;border-spacing:0 3px;margin:2px 0 4px}
+table.pg td{padding:2px 8px;vertical-align:middle}
+table.pg td.l{background:var(--rose2);border-radius:10px;font-family:Itim;min-width:92px;white-space:nowrap}
+.key{font-size:14px;display:inline-flex;gap:14px;align-items:center;background:#fff8e1;border-radius:10px;padding:1px 12px;margin-bottom:4px}
+.key span{display:inline-flex;align-items:center;gap:4px}
+table.d{border-collapse:separate;border-spacing:0;margin:4px 0 6px;font-size:14.5px;border:2px solid #f3bfd0;border-radius:12px;overflow:hidden}
+table.d th,table.d td{padding:4px 12px;text-align:center;border-right:1.5px solid #fbe1ea;border-top:1.5px solid #fbe1ea}
+table.d tr:first-child th{border-top:0}
+table.d th{background:var(--mint);font-family:Itim;font-weight:400}
+table.d td.l,table.d th.l{text-align:left}
+.tally{display:inline-flex;gap:10px;align-items:center}
+.ch{display:grid;grid-template-columns:1fr;gap:3px;font-size:14.5px}
+.ch.two{grid-template-columns:1fr 1fr}
+.ch b{font-family:Itim;font-weight:400;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffc9d9;margin-right:6px;font-size:13px}
+.end{display:flex;gap:14px;align-items:center;margin-top:12px;break-inside:avoid}
+.end .say{border:2.5px dashed var(--rose);font-family:Itim;font-size:17px}
+.end .say:before{border-right-color:var(--rose)}
+/* key */
+.ktop{background:var(--mint);border-color:#5fb89a;background-image:radial-gradient(#fff 1.5px,transparent 1.6px)}
+.ktop .sub{color:#2f7d64}
+.kq{display:grid;grid-template-columns:40px 92px 1fr;gap:10px;align-items:start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:7px;font-size:14.5px;break-inside:avoid}
+.kq .n{width:34px;height:34px;border-radius:50%;background:var(--rose);color:#fff;font-family:Itim;font-size:18px;display:grid;place-items:center}
+.kq .a{font-family:Itim;font-size:19px;background:var(--mint);border-radius:12px;text-align:center;padding:2px 4px}
+.kq small{display:block;color:#a07f90;font-size:12.5px}
+.trap{display:inline-block;background:#ffc9d9;border-radius:8px;padding:0 8px;font-size:13px;margin-top:3px}
+.kl{font-family:Itim;font-size:17px;margin:12px 0 6px}
+.foot{font-size:12.5px;color:#a07f90;margin-top:10px}
+</style></head><body>
+<div id="root"></div>
+<script src="helpers.js"></script>
+<script src="sets/T1.js"></script><script src="sets/T2.js"></script><script src="sets/T3.js"></script>
+<script src="sets/P1.js"></script><script src="sets/P2.js"></script><script src="sets/U1.js"></script>
+<script src="sets/G1.js"></script><script src="sets/C1.js"></script><script src="sets/M1.js"></script>
+<script>
+const [code,mode]=location.hash.slice(1).split('-');
+const X=SETS[code];
+const LV=[['lv1','⭐ ระดับ 1 · '+X.lv[0],'read'],['lv2','🌱 ระดับ 2 · '+X.lv[1],'think'],['lv3','🎀 ระดับ 3 · ท้าทาย','cheer']];
+const n=X.qs.length;
+let h='';
+if(mode==='q'){
+ h+=`<div class="top">${owl(108,'read')}<div><div class="sub">คณิตชาลิน · ชุดฝึกแนวข้อสอบ TEDET ป.2 · ${X.cat}</div><h1>${X.title}</h1>
+  <div class="chips"><span class="chip">${n} ข้อ</span><span class="chip">${X.min} นาที</span><span class="chip">3 ระดับ</span></div></div></div>`;
+ h+=`<div class="meta"><div class="field">ชื่อ</div><div class="field">วันที่</div><div class="field">ได้ดาว ${star('#fff')}${star('#fff')}${star('#fff')}</div></div>`;
+ h+=`<div class="bubble">${owl(58,'wink')}<div class="say">ฮูกฮูบอกว่า: ${X.tip}</div></div>`;
+ X.qs.forEach((q,i)=>{
+  if(i%6===0){const L=LV[i/6];h+=`<div class="lvrow">${owl(46,L[2])}<div class="lv ${L[0]}">${L[1]} <small>ข้อ ${i+1}–${i+6}</small></div></div>`;}
+  let body=q.t;
+  if(q.c)body+=`<div class="ch${q.c.every(o=>o.replace(/<[^>]+>/g,'').length<26)?' two':''}">${q.c.map((o,k)=>`<div><b>${TH[k]}</b>${o}</div>`).join('')}</div>`;
+  const box=q.c?'<div class="box s"></div>':`<div class="box"></div>${q.u||''}`;
+  h+=`<div class="q"><div class="num">${i+1}</div><div>${body}</div><div class="ans">ตอบ${box}</div></div>`;
+ });
+ h+=`<div class="end">${owl(84,'cheer')}<div class="say">ทำครบแล้ว เก่งมาก! ระบายดาวที่หัวกระดาษตามคะแนนนะ<br><span style="font-size:14px;color:#c94f78">ถูก 6 ข้อ = 1 ดาว · 12 ข้อ = 2 ดาว · 16 ข้อขึ้นไป = 3 ดาว</span></div></div>`;
+}else{
+ h+=`<div class="top ktop">${owl(100,'cheer')}<div><div class="sub">เฉลยพร้อมวิธีคิด · คณิตชาลิน · ${X.cat}</div><h1>${X.title}</h1>
+  <div class="chips"><span class="chip" style="border-color:#5fb89a">สำหรับผู้ปกครอง</span></div></div></div>`;
+ X.qs.forEach((q,i)=>{
+  if(i%6===0)h+=`<div class="kl">${LV[i/6][1]}</div>`;
+  let w=q.w.replace(/<small>กับดัก:\s*([^<]*)<\/small>/,'<br><span class="trap">⚠️ กับดัก: $1</span>');
+  h+=`<div class="kq"><div class="n">${i+1}</div><div class="a">${q.a}</div><div>${w}${q.r?`<small>แนว ${/^\d/.test(q.r)?'TEDET ':''}${q.r}</small>`:''}</div></div>`;
+ });
+ h+=`<div class="foot">โจทย์ทุกข้อแต่งขึ้นใหม่ ข้อที่ระบุ “แนว” ใช้เปิดข้อสอบจริงปีและข้อนั้นเทียบได้</div>`;
+}
+document.getElementById('root').innerHTML=h;
+</script></body></html>
