@@ -75,6 +75,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--rose-d);outline-off
 .pad canvas{display:block;width:100%;height:300px;touch-action:none;background:linear-gradient(#efe9fb 1px,transparent 1px) 0 0/100% 28px}
 .snd{min-height:40px;padding:2px 12px;border-radius:12px;border:2px solid var(--rose);background:#fff;font-family:Itim;font-size:15px;margin-left:auto}
 @media(prefers-reduced-motion:reduce){.shake,.popq{animation:none}.spark{display:none}}
+/* drill setup */
+.drill{grid-column:1/-1;background:#fff;border:2.5px solid var(--line);border-radius:24px;padding:16px 18px;display:grid;gap:14px}
+.drill h3{font:400 22px/1.2 Itim,sans-serif;margin:0}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.lab{font-family:Itim;font-size:16px;color:var(--rose-d);margin-bottom:6px}
+.chipb{min-height:44px;padding:4px 16px;border-radius:99px;border:2px solid var(--line);background:#fff;font-family:Itim;font-size:16px}
+.chipb[aria-pressed=true]{border-color:var(--rose);background:var(--rose);color:#fff}
+.go{justify-self:start}
+.small{font-size:14px;color:#8d6577}
 /* past exams */
 .modes{display:flex;gap:0;margin:18px 0 0;background:#fff;border:2.5px solid var(--rose);border-radius:18px;overflow:hidden;width:max-content;max-width:100%}
 .modes button{min-height:48px;padding:6px 22px;border:0;background:none;font-family:Itim;font-size:18px}
@@ -178,7 +187,7 @@ table.d td.l,table.d th.l{text-align:left}
 <div class="wrap">
  <section id="home">
   <div class="cover"><div id="owlc"></div><div><h1>คณิตชาลิน ชุดฝึก</h1><p>ชุดฝึกคณิตแนวข้อสอบแข่งขัน · เลือกชั้น แล้วแตะชุดที่จะทำ</p></div></div>
-  <div class="modes" role="group" aria-label="เลือกโหมด"><button id="md-p" aria-pressed="true">ชุดฝึก</button><button id="md-e" aria-pressed="false">ข้อสอบย้อนหลัง</button></div>
+  <div class="modes" role="group" aria-label="เลือกโหมด"><button id="md-d" aria-pressed="true">📝 แบบฝึกหัด</button><button id="md-p" aria-pressed="false">📋 ข้อสอบจำลอง</button><button id="md-e" aria-pressed="false">📄 ข้อสอบย้อนหลัง</button></div>
   <div class="tabs" role="group" aria-label="เลือกชั้น">
    <button class="tab" id="t-p2" aria-pressed="true">ป.2</button>
    <button class="tab" id="t-p3" aria-pressed="false">ป.3</button>
@@ -192,7 +201,7 @@ table.d td.l,table.d th.l{text-align:left}
  </section>
  <section id="view" hidden>
   <div class="bar">
-   <button class="back" id="back">← ชุดทั้งหมด</button>
+   <button class="back" id="back">← กลับหน้าแรก</button>
    <div class="seg" role="group" aria-label="โจทย์หรือเฉลย"><button id="m-q" aria-pressed="true">โจทย์</button><button id="m-k" aria-pressed="false">เฉลย</button></div>
    <button class="snd" id="snd" aria-pressed="true">🔊 เสียง</button>
   </div>
@@ -201,14 +210,15 @@ table.d td.l,table.d th.l{text-align:left}
 </div>
 <script src="helpers.js"></script>
 <script src="exams/data.js"></script>
+<script src="gen.js"></script>
 <script>
 {
 const ORDER_G={p2:['T1','T2','T3','P1','P2','U1','G1','C1','M1'],p3:['W1','W2','W3','W4','T1','T2','T3','P1','P2','U1','G1','C1','M1']};
 const ORD=g=>ORDER_G[g]||ORDER_G.p2;
 const GR={p2:'ป.2',p3:'ป.3'};
 const CACHE={};
-let grade='p2', cur=null, mode='q', ANS={}, hmode='p';
-try{if(localStorage.getItem('kc-hmode')==='e')hmode='e'}catch(e){}
+let grade='p2', cur=null, mode='q', ANS={}, hmode='d';
+try{const hm=localStorage.getItem('kc-hmode');if(hm==='e'||hm==='p'||hm==='d')hmode=hm}catch(e){}
 const AKEY=()=>`kc-ans-${grade}-${cur}`;
 function loadAns(){try{ANS=JSON.parse(localStorage.getItem(AKEY())||'{}')}catch(e){ANS={}}}
 function saveAns(){try{localStorage.setItem(AKEY(),JSON.stringify(ANS))}catch(e){}}
@@ -226,22 +236,24 @@ async function loadGrade(g){for(const c of ORD(g))await load(g,c);}
 function renderHome(){
  document.getElementById('t-p2').setAttribute('aria-pressed',grade==='p2');
  document.getElementById('t-p3').setAttribute('aria-pressed',grade==='p3');
+ document.getElementById('md-d').setAttribute('aria-pressed',hmode==='d');
  document.getElementById('md-p').setAttribute('aria-pressed',hmode==='p');
  document.getElementById('md-e').setAttribute('aria-pressed',hmode==='e');
  const grid=document.getElementById('grid');
  if(hmode==='e'){renderExamList(grid);return;}
- document.getElementById('gnote').textContent='แต่ละชุดมี 18 ข้อ 3 ระดับ ตอบในแอปแล้วกดตรวจคำตอบได้ ส่วนไฟล์ PDF สำหรับพิมพ์อยู่ในแชตกับ Claude';
+ if(hmode==='d'){renderDrillSetup(grid);return;}
+ document.getElementById('gnote').textContent='ข้อสอบจำลองชุดละ 18 ข้อ เรียงจากง่ายไปยากเหมือนวันสอบ ข้อสอบแต่งตามแนวสนามแข่งขัน ไม่ใช่ข้อสอบจริง';
  grid.innerHTML=ORD(grade).map(c=>{const X=CACHE[grade+c];if(!X)return'';
   return `<button class="card${c[0]==='W'?' w':''}" data-c="${c}"><span class="cat">${X.cat}</span><h3>${X.title}</h3><span class="meta"><span class="pill">${X.qs.length} ข้อ</span><span class="pill m">${X.min} นาที</span></span></button>`;}).join('');
 }
-const LVN=X=>[['lv1','⭐ ระดับ 1 · '+X.lv[0],'read'],['lv2','🌱 ระดับ 2 · '+X.lv[1],'think'],['lv3','🎀 ระดับ 3 · ท้าทาย','cheer']];
+const LVN=X=>X.drill?[]:[['lv1','⭐ ระดับ 1 · '+X.lv[0],'read'],['lv2','🌱 ระดับ 2 · '+X.lv[1],'think'],['lv3','🎀 ระดับ 3 · ท้าทาย','cheer']];
 function sheetHTML(X){
  const LV=LVN(X),n=X.qs.length;let h='';
  if(mode==='q'){
   h+=`<div class="top">${owl(88,'read')}<div><div class="sub">คณิตชาลิน · ${GR[grade]} · ${X.cat}</div><h2>${X.title}</h2><div class="chips"><span class="chip">${n} ข้อ</span><span class="chip">${X.min} นาที</span></div></div></div>`;
   h+=`<div class="bubble">${owl(54,'wink')}<div class="say">ฮูกฮูบอกว่า: ${X.tip}</div></div>`;
   X.qs.forEach((q,i)=>{
-   if(i%6===0){const L=LV[i/6];h+=`<div class="lvrow">${owl(44,L[2])}<div class="lv ${L[0]}">${L[1]} <small>ข้อ ${i+1}–${i+6}</small></div></div>`;}
+   if(!X.drill&&i%6===0){const L=LV[i/6];h+=`<div class="lvrow">${owl(44,L[2])}<div class="lv ${L[0]}">${L[1]} <small>ข้อ ${i+1}–${i+6}</small></div></div>`;}
    let body=q.t;
    const v=ANS[i]||'';
    if(q.c)body+=`<div class="ch${q.c.every(o=>o.replace(/<[^>]+>/g,'').length<26)?' two':''}">${q.c.map((o,k)=>`<button class="opt" data-i="${i}" data-k="${TH[k]}" aria-pressed="${v===TH[k]}"><b>${TH[k]}</b>${o}</button>`).join('')}</div>`;
@@ -249,11 +261,11 @@ function sheetHTML(X){
    h+=`<div class="q" id="q${i}"><div class="num">${i+1}</div><div>${body}</div><div class="ans">ตอบ ${box}<span class="mark" hidden></span><span class="qtools"><button class="scr" data-i="${i}" aria-pressed="false">✏️ ทดเลข</button><button class="send" data-i="${i}">ส่งข้อนี้</button></span></div><div class="fb" id="fb${i}" hidden></div><div class="pad" id="pad${i}" hidden></div></div>`;
   });
   h+=`<div class="checkrow"><button class="big" id="check">ตรวจคำตอบ</button><button class="ghost" id="clear">ล้างคำตอบ</button></div><div id="result"></div>`;
-  h+=`<div class="end">${owl(80,'cheer')}<div class="say">ส่งทีละข้อก็ได้ หรือทำครบแล้วกดตรวจคำตอบทีเดียวก็ได้!<br><span style="font-size:14px;color:#c94f78">ถูก 6 ข้อ = 1 ดาว · 12 ข้อ = 2 ดาว · 16 ข้อขึ้นไป = 3 ดาว</span></div></div>`;
+  h+=`<div class="end">${owl(80,'cheer')}<div class="say">ส่งทีละข้อก็ได้ หรือทำครบแล้วกดตรวจคำตอบทีเดียวก็ได้!<br><span style="font-size:14px;color:#c94f78">${X.drill?'ถูกครบทุกข้อได้ 3 ดาว':'ถูก 6 ข้อ = 1 ดาว · 12 ข้อ = 2 ดาว · 16 ข้อขึ้นไป = 3 ดาว'}</span></div></div>`;
  }else{
   h+=`<div class="top ktop">${owl(84,'cheer')}<div><div class="sub">เฉลยพร้อมวิธีคิด · ${GR[grade]} · ${X.cat}</div><h2>${X.title}</h2></div></div>`;
   X.qs.forEach((q,i)=>{
-   if(i%6===0)h+=`<div class="kl">${LV[i/6][1]}</div>`;
+   if(!X.drill&&i%6===0)h+=`<div class="kl">${LV[i/6][1]}</div>`;
    const w=q.w.replace(/<small>กับดัก:\s*([^<]*)<\/small>/,'<br><span class="trap">⚠️ กับดัก: $1</span>');
    h+=`<div class="kq"><div class="n">${i+1}</div><div class="a">${q.a}</div><div>${w}${q.r?`<small>แนว ${/^\d/.test(q.r)?'TEDET ':''}${q.r}</small>`:''}</div></div>`;
   });
@@ -285,12 +297,13 @@ function go(h){if(location.hash==='#'+h)route();else location.hash=h;}
 document.getElementById('t-p2').addEventListener('click',()=>{grade='p2';try{localStorage.setItem('kc-grade',grade)}catch(e){};loadGrade(grade).then(renderHome);});
 document.getElementById('t-p3').addEventListener('click',()=>{grade='p3';try{localStorage.setItem('kc-grade',grade)}catch(e){};loadGrade(grade).then(renderHome);});
 document.getElementById('grid').addEventListener('click',e=>{const x=e.target.closest('.ex.on');if(x){go(x.dataset.id);return;}const b=e.target.closest('.card');if(b)go(`${grade}-${b.dataset.c}-q`);});
+document.getElementById('md-d').addEventListener('click',()=>{hmode='d';try{localStorage.setItem('kc-hmode','d')}catch(e){};loadGrade(grade).then(renderHome);});
 document.getElementById('md-p').addEventListener('click',()=>{hmode='p';try{localStorage.setItem('kc-hmode','p')}catch(e){};loadGrade(grade).then(renderHome);});
 document.getElementById('md-e').addEventListener('click',()=>{hmode='e';try{localStorage.setItem('kc-hmode','e')}catch(e){};renderHome();});
 document.getElementById('eback').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);route();});
 document.getElementById('back').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);route();});
-document.getElementById('m-q').addEventListener('click',()=>go(`${grade}-${cur}-q`));
-document.getElementById('m-k').addEventListener('click',()=>go(`${grade}-${cur}-k`));
+document.getElementById('m-q').addEventListener('click',()=>{if(cur==='DR'){mode='q';renderView();}else go(`${grade}-${cur}-q`);});
+document.getElementById('m-k').addEventListener('click',()=>{if(cur==='DR'){mode='k';renderView();}else go(`${grade}-${cur}-k`);});
 const sheet=document.getElementById('sheet');
 sheet.addEventListener('input',e=>{const t=e.target;if(!t.matches('input.box'))return;ANS[t.dataset.i]=t.value;saveAns();});
 sheet.addEventListener('click',e=>{
@@ -302,6 +315,7 @@ sheet.addEventListener('click',e=>{
   o.parentElement.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===o));
   document.getElementById('sel'+i).textContent='เลือก '+o.dataset.k;return;}
  if(e.target.id==='check')check();
+ if(e.target.id==='again')startDrill();
  if(e.target.id==='clear'){ANS={};saveAns();renderView();}
 });
 
@@ -367,16 +381,71 @@ function check(){
   if(!String(v).trim()){blank++;m.hidden=true;return;}
   const right=norm(v)===norm(q.a);if(right)ok++;
   el.classList.add(right?'ok':'no');m.hidden=false;m.textContent=right?'✓ ถูก':'✗ คำตอบคือ '+q.a;});
- const st=ok>=16?3:ok>=12?2:ok>=6?1:0;
+ const rt=ok/X.qs.length,st=X.drill?(rt===1?3:rt>=0.6?2:rt>=0.3?1:0):(ok>=16?3:ok>=12?2:ok>=6?1:0);
  const stars=[0,1,2].map(k=>star(k<st?'#f5b82e':'#fff')).join('');
  const msg=st===3?'สุดยอดเลย!':st===2?'เก่งมาก ลองดูข้อที่ผิดอีกนิดนะ':st===1?'ดีแล้ว ลองทำข้อที่ผิดใหม่อีกรอบนะ':'ไม่เป็นไร ค่อย ๆ ทำใหม่อีกรอบนะ';
- document.getElementById('result').innerHTML=`<div class="result">${owl(70,st>=2?'cheer':'think')}<div><div class="sc">${ok} / ${X.qs.length}</div><div>${stars}</div><div style="font-family:Itim">${msg}</div>${blank?`<div class="left">ยังไม่ได้ตอบ ${blank} ข้อ</div>`:''}</div></div>`;
+ document.getElementById('result').innerHTML=`<div class="result">${owl(70,st>=2?'cheer':'think')}<div><div class="sc">${ok} / ${X.qs.length}</div><div>${stars}</div><div style="font-family:Itim">${msg}</div>${blank?`<div class="left">ยังไม่ได้ตอบ ${blank} ข้อ</div>`:''}${X.drill?'<button class="big" id="again" style="margin-top:8px">ทำชุดใหม่</button>':''}</div></div>`;
  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'});
 }
 const CN={C:'🧮 การคำนวณ',M:'✖️ คูณ–หาร',U:'📏 การวัด',P:'📊 จำนวนและแบบรูป',T:'🧠 คิดวิเคราะห์',G:'🔷 เรขาคณิต'};
 const PR={C:['C1'],M:['M1'],U:['U1'],P:['P1','P2'],T:['T1','T2','T3'],G:['G1']};
 const GN={p2:'ป.2',p3:'ป.3'};
 function hist(id){try{return JSON.parse(localStorage.getItem('kc-h-'+id)||'[]')}catch(e){return[]}}
+
+const DCAT={ALL:'🌈 ผสมทุกหมวด',W:'📝 โจทย์ปัญหา',C:'🧮 การคำนวณ',M:'✖️ คูณ–หาร',U:'📏 การวัด',P:'📊 จำนวนและแบบรูป',T:'🧠 คิดวิเคราะห์',G:'🔷 เรขาคณิต'};
+const CODECAT=c=>c[0]==='W'?'W':c[0]==='T'?'T':c[0]==='P'?'P':c[0];
+let DS={cat:'ALL',n:5,lv:0,gen:true};
+try{Object.assign(DS,JSON.parse(localStorage.getItem('kc-drill')||'{}'))}catch(e){}
+function saveDS(){try{localStorage.setItem('kc-drill',JSON.stringify(DS))}catch(e){}}
+function renderDrillSetup(grid){
+ document.getElementById('gnote').textContent='แอปสุ่มโจทย์จากคลังของชั้นนี้ ข้อที่เพิ่งทำจะไม่ถูกสุ่มซ้ำจนกว่าจะวนครบ · โจทย์สุ่มตัวเลขสร้างใหม่ทุกครั้ง';
+ const cats=Object.keys(DCAT).filter(k=>k==='ALL'||ORD(grade).some(c=>CODECAT(c)===k));
+ const chip=(grp,val,label,on)=>`<button class="chipb" data-g="${grp}" data-v="${val}" aria-pressed="${on}">${label}</button>`;
+ const genOK=['ALL','C','M','W'].includes(DS.cat);
+ grid.innerHTML=`<div class="drill"><h3>📝 แบบฝึกหัด ${GR[grade]}</h3>
+ <div><div class="lab">หมวด</div><div class="opts">${cats.map(k=>chip('cat',k,DCAT[k],DS.cat===k)).join('')}</div></div>
+ <div><div class="lab">จำนวนข้อ</div><div class="opts">${[3,5,10,15].map(n=>chip('n',n,n+' ข้อ',DS.n===n)).join('')}</div></div>
+ <div><div class="lab">ระดับ</div><div class="opts">${[[0,'ผสม'],[1,'⭐ ง่าย'],[2,'🌱 กลาง'],[3,'🎀 ท้าทาย']].map(([v,l])=>chip('lv',v,l,DS.lv===v)).join('')}</div></div>
+ <div><div class="lab">โจทย์สุ่มตัวเลข</div><div class="opts">${chip('gen',1,'🎲 ใส่ด้วย',DS.gen&&genOK)}${chip('gen',0,'ไม่ใส่',!DS.gen||!genOK)}</div>${genOK?'':'<div class="small">หมวดนี้ยังไม่มีโจทย์สุ่มตัวเลข ใช้โจทย์จากคลังอย่างเดียว</div>'}</div>
+ <button class="big go" id="dstart">เริ่มทำ ${DS.n} ข้อ</button></div>`;
+}
+function seenKey(){return 'kc-seen-'+grade}
+function getSeen(){try{return JSON.parse(localStorage.getItem(seenKey())||'[]')}catch(e){return[]}}
+function setSeen(a){try{localStorage.setItem(seenKey(),JSON.stringify(a.slice(-400)))}catch(e){}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildUnits(){
+ const units=[];
+ ORD(grade).forEach(code=>{const X=CACHE[grade+code];if(!X)return;const cat=CODECAT(code);
+  X.qs.forEach((q,i)=>{const lv=Math.floor(i/6)+1;if(DS.cat!=='ALL'&&cat!==DS.cat)return;if(DS.lv&&lv!==DS.lv)return;
+   const dep=(q.t.match(/(?:ในข้อ|เหมือนข้อ)\s*(\d+)/)||[])[1];
+   if(dep){const p=X.qs[+dep-1];const q2=Object.assign({},q,{t:q.t.replace(/(ในข้อ|เหมือนข้อ)\s*\d+/,'$1ก่อนหน้า')});units.push({id:code+':'+i,qs:[p,q2]});}
+   else units.push({id:code+':'+i,qs:[q]});});});
+ return units;
+}
+function startDrill(){
+ const units=buildUnits();let seen=getSeen();
+ let fresh=units.filter(u=>!seen.includes(u.id));
+ const genOK=DS.gen&&['ALL','C','M','W'].includes(DS.cat);
+ const gens=(window.GEN||[]).filter(G=>(DS.cat==='ALL'||G.cat===DS.cat)&&(!DS.lv||G.lv===DS.lv));
+ const nGen=genOK&&gens.length?Math.max(1,Math.round(DS.n*(units.length?0.4:1))):0;
+ if(fresh.length<DS.n-nGen){seen=seen.filter(id=>!units.some(u=>u.id===id));fresh=units.slice();}
+ shuffle(fresh);const picked=[];const ids=[];
+ for(const u of fresh){if(picked.length>=DS.n-nGen)break;if(picked.length+u.qs.length>DS.n-nGen+1)continue;picked.push(...u.qs);ids.push(u.id);}
+ const gq=[];for(let k=0;k<DS.n-picked.length&&gens.length;k++){const G=gens[k%gens.length===0?Math.floor(Math.random()*gens.length):Math.floor(Math.random()*gens.length)];gq.push(Object.assign(G.f(grade),{gen:true}));}
+ // keep linked pairs together while mixing
+ const blocks=[];for(let i=0;i<picked.length;i++){const q=picked[i];if(/(?:ในข้อ|เหมือนข้อ)ก่อนหน้า/.test(q.t)&&blocks.length){blocks[blocks.length-1].push(q);}else blocks.push([q]);}
+ gq.forEach(q=>blocks.push([q]));shuffle(blocks);
+ const qs=blocks.flat().slice(0,Math.max(DS.n,blocks.flat().length));
+ setSeen(seen.concat(ids));
+ const X={drill:true,cat:'📝 แบบฝึกหัด · '+DCAT[DS.cat],title:`${DCAT[DS.cat].replace(/^\S+\s/,'')} ${qs.length} ข้อ`,min:qs.length*3,tip:'ส่งทีละข้อได้เลย ผิดลองใหม่ได้ 1 ครั้ง · กด ✏️ ทดเลข ถ้าต้องคิดหลายขั้นนะ',lv:[],qs,note:'แบบฝึกหัดสุ่มจากคลังโจทย์และโจทย์สุ่มตัวเลข'};
+ CACHE[grade+'DR']=X;cur='DR';mode='q';
+ try{localStorage.removeItem(`kc-ans-${grade}-DR`)}catch(e){}
+ document.getElementById('home').hidden=true;document.getElementById('exam').hidden=true;document.getElementById('view').hidden=false;
+ renderView();window.scrollTo(0,0);
+}
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.chipb');
+ if(b){const g=b.dataset.g,v=b.dataset.v;DS[g]=g==='cat'?v:g==='gen'?v==='1':+v;saveDS();renderHome();return;}
+ if(e.target.id==='dstart')startDrill();});
 function renderExamList(grid){
  document.getElementById('gnote').textContent='ทำจากข้อสอบตัวจริง (พิมพ์หรือเปิดไฟล์ทางการ) แล้วกรอกคำตอบในกระดาษคำตอบของแอป · สนามที่ยังไม่มีเฉลยทางการจะเปิดได้เมื่อได้ไฟล์เฉลย';
  const list=EXAMS.filter(x=>x.grade===grade);
