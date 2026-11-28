@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e86a92">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="คณิตชาลิน">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>คณิตชาลิน ชุดฝึก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=Sarabun:wght@400;700&display=swap">
+<style>
+/* VOICE: friendly workbook for a young child, read by a parent
+   IDEA: a pink exercise book; each set is a worksheet page lying on a pink desk
+   PICTURE: น้องฮูกฮู (original owl mascot) on the cover band; the worksheet itself is the main picture
+   COLOUR and TYPE: rose #e86a92 dominant, mint support, butter accent; Itim headings, Sarabun body
+   LAYOUT: cover band + grade tabs + 9 set cards; worksheet view = paper sheet, max 820px */
+:root{color-scheme:light;--ink:#4a2a3f;--rose:#e86a92;--rose-d:#c94f78;--rose2:#fde4ec;--rose3:#fff4f7;--line:#f6cfdc;--mint:#cdeee1;--butter:#ffe9a8;--desk:#fbe3ec}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.6 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip;
+ background-image:radial-gradient(#fff 1.4px,transparent 1.5px);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rose-d);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px))}
+.cover{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#fff;border:3px solid var(--rose);border-radius:28px;padding:12px 22px 12px 10px;box-shadow:0 6px 0 #f19ab6}
+.cover h1{font:400 clamp(28px,5vw,42px)/1.05 Itim,sans-serif;margin:0}
+.cover p{margin:4px 0 0;color:var(--rose-d);font-family:Itim}
+.tabs{display:flex;gap:10px;margin:22px 0 14px;flex-wrap:wrap}
+.tab{min-height:44px;padding:6px 22px;border-radius:99px;border:2.5px solid var(--rose);background:#fff;font-family:Itim;font-size:19px}
+.tab[aria-pressed=true]{background:var(--rose);color:#fff;box-shadow:0 3px 0 var(--rose-d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:2.5px solid var(--line);border-radius:22px;padding:14px 16px;min-height:150px;transition:transform .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--rose)}
+.card .cat{font-family:Itim;font-size:14px;color:var(--rose-d)}
+.card h3{font:400 21px/1.2 Itim,sans-serif;margin:0}
+.card .meta{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-family:Itim;font-size:13.5px;border-radius:99px;padding:1px 10px;background:var(--rose2)}
+.pill.m{background:var(--mint)}
+.note{font-size:14px;color:#8d6577;margin:14px 2px 0}
+/* worksheet view */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;background:var(--desk)}
+.back{min-height:44px;padding:4px 16px;border-radius:14px;border:2px solid var(--rose);background:#fff;font-family:Itim;font-size:16px}
+.seg{display:flex;background:#fff;border:2px solid var(--rose);border-radius:14px;overflow:hidden}
+.seg button{min-height:40px;padding:4px 18px;border:0;background:none;font-family:Itim;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--rose);color:#fff}
+.sheet{background:#fff;border-radius:6px;box-shadow:0 2px 0 #f0c5d4,0 14px 30px -18px rgba(74,42,63,.45);padding:clamp(14px,3vw,34px);max-width:820px;margin:6px auto 0}
+[hidden]{display:none!important}
+/* past exams */
+.modes{display:flex;gap:0;margin:18px 0 0;background:#fff;border:2.5px solid var(--rose);border-radius:18px;overflow:hidden;width:max-content;max-width:100%}
+.modes button{min-height:48px;padding:6px 22px;border:0;background:none;font-family:Itim;font-size:18px}
+.modes button[aria-pressed=true]{background:var(--rose);color:#fff}
+.ex{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:2.5px solid var(--line);border-radius:22px;padding:14px 16px;min-height:130px}
+.ex.on:hover{border-color:var(--rose)}
+.ex.off{opacity:.62;cursor:not-allowed}
+.ex .org{font-family:Itim;font-size:15px;color:var(--rose-d)}
+.ex h3{font:400 24px/1.1 Itim,sans-serif;margin:0}
+.ex .best{font-size:14px;color:#2f7d64}
+.paper{background:#fff;border-radius:6px;box-shadow:0 2px 0 #f0c5d4,0 14px 30px -18px rgba(74,42,63,.45);padding:clamp(14px,3vw,30px);max-width:820px;margin:6px auto 0}
+.exhead{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--rose2);border:2.5px solid var(--rose);border-radius:24px;padding:8px 16px 8px 6px}
+.exhead h2{font:400 clamp(22px,4vw,28px)/1.15 Itim,sans-serif;margin:0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.link{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:14px;border:2px solid var(--rose);background:#fff;font-family:Itim;font-size:16px;color:var(--ink);text-decoration:none}
+.timer{display:flex;align-items:center;gap:8px;background:var(--butter);border-radius:14px;padding:4px 6px 4px 14px;font-family:Itim}
+.timer .t{font-size:24px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:center}
+.timer button{min-height:40px;padding:2px 14px;border-radius:10px;border:0;background:#fff;font-family:Itim;font-size:15px}
+.timer.late{background:#ffc9d9}
+.sheetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.cell{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 8px}
+.cell .no{font-family:Itim;width:30px;height:30px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.cell input{width:100%;height:38px;border:2px solid var(--rose);border-radius:10px;background:var(--rose3);font:400 19px Itim,sans-serif;color:var(--ink);text-align:center}
+.cell.ok{border-color:#5fb89a;background:#f3fbf7}.cell.no{border-color:#f08aa8;background:#fff6f8}
+.cell .fix{font-family:Itim;font-size:15px;color:#c94f78;white-space:nowrap}
+.rep{margin-top:14px;display:grid;gap:12px}
+.rep .sum{display:flex;gap:14px;align-items:center;background:var(--rose2);border:2.5px solid var(--rose);border-radius:22px;padding:12px 16px}
+.rep .sc{font:400 36px/1 Itim,sans-serif}
+.bars{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;font-size:15px}
+.track{height:18px;border-radius:99px;background:#f6e3ea;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--rose)}
+.fill.good{background:#5fb89a}.fill.mid{background:#f5b82e}
+.brow .v{text-align:right;font-family:Itim;font-variant-numeric:tabular-nums}
+.gopr{min-height:40px;padding:2px 12px;border-radius:10px;border:2px solid var(--rose);background:#fff;font-family:Itim;font-size:14px;margin:2px}
+.hist{font-size:14px;color:#8d6577}
+@media(max-width:600px){.brow{grid-template-columns:110px 1fr 54px;font-size:14px}.exhead{grid-template-columns:60px 1fr}.exhead svg{width:60px;height:60px}}
+/* answering */
+input.box{font:400 20px Itim,sans-serif;color:var(--ink);text-align:center;padding:0 6px;width:120px;height:42px}
+input.box:focus{outline:3px solid var(--rose-d);outline-offset:1px}
+.ch .opt{display:flex;align-items:center;text-align:left;width:100%;min-height:44px;border:2px solid transparent;border-radius:14px;background:none;padding:4px 8px}
+.ch .opt[aria-pressed=true]{border-color:var(--rose);background:var(--rose3)}
+.q.ok{border-color:#5fb89a;background:#f3fbf7}.q.no{border-color:#f08aa8;background:#fff6f8}
+.mark{font-family:Itim;font-size:16px;border-radius:10px;padding:2px 12px}
+.q.ok .mark{background:var(--mint)}.q.no .mark{background:#ffc9d9}
+.checkrow{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.big{min-height:48px;padding:6px 26px;border-radius:16px;border:0;background:var(--rose);color:#fff;font-family:Itim;font-size:20px;box-shadow:0 4px 0 var(--rose-d)}
+.ghost{min-height:48px;padding:6px 18px;border-radius:16px;border:2px solid var(--rose);background:#fff;font-family:Itim;font-size:17px}
+.result{display:flex;gap:14px;align-items:center;background:var(--rose2);border:2.5px solid var(--rose);border-radius:22px;padding:12px 16px;margin-top:12px}
+.result .sc{font:400 34px/1 Itim,sans-serif}
+.left{font-size:14px;color:#8d6577}
+/* worksheet styles (same as the PDF template) */
+.top{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--rose2);border:2.5px solid var(--rose);border-radius:26px;padding:8px 16px 8px 6px;background-image:radial-gradient(#fff 1.5px,transparent 1.6px);background-size:16px 16px}
+.top h2{font:400 clamp(22px,4vw,29px)/1.15 Itim,sans-serif;margin:0}
+.top .sub{font-family:Itim;font-size:14.5px;color:var(--rose-d)}
+.chips{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.chip{font-family:Itim;font-size:14px;background:#fff;border:2px solid var(--rose);border-radius:99px;padding:0 12px}
+.ktop{background:var(--mint);border-color:#5fb89a}.ktop .sub{color:#2f7d64}
+.bubble{display:flex;gap:8px;align-items:center;margin:12px 0 4px}
+.say{background:#fff;border:2.5px solid var(--mint);border-radius:18px;padding:7px 14px;font-size:15px;position:relative}
+.lvrow{display:flex;align-items:flex-end;gap:6px;margin:14px 0 8px}
+.lv{display:inline-flex;align-items:center;gap:8px;font-family:Itim;font-size:19px;border-radius:14px 14px 14px 4px;padding:3px 16px 3px 12px;flex-wrap:wrap}
+.lv small{font-size:14px;opacity:.75}
+.lv1{background:var(--butter);box-shadow:3px 3px 0 #f1cf6a}.lv2{background:var(--mint);box-shadow:3px 3px 0 #9fd8c2}.lv3{background:#ffc9d9;box-shadow:3px 3px 0 #f19ab6}
+.q{position:relative;background:#fff;border:2.5px solid var(--line);border-radius:20px;padding:10px 14px 10px 58px;margin-bottom:10px;display:flex;flex-direction:column}
+.num{position:absolute;left:10px;top:10px;width:38px;height:38px;border-radius:50%;background:var(--rose);color:#fff;font-family:Itim;font-size:20px;display:grid;place-items:center;box-shadow:0 3px 0 var(--rose-d)}
+.q p{margin:0 0 6px}
+.ans{margin-top:4px;display:flex;align-items:center;gap:8px;font-family:Itim;font-size:16px;color:var(--rose-d);flex-wrap:wrap}
+.box{width:100px;height:34px;border:2.5px solid var(--rose);border-radius:12px;background:var(--rose3)}.box.s{width:52px}
+.peek{min-height:36px;padding:2px 12px;border-radius:10px;border:2px dashed var(--rose);background:none;font-family:Itim;font-size:14px;color:var(--rose-d)}
+.peekv{font-family:Itim;background:var(--mint);border-radius:10px;padding:2px 12px;color:var(--ink)}
+svg.i{vertical-align:middle;margin-right:2px}
+.fig{display:block;margin:4px 0 6px;max-width:100%;height:auto}
+table.pg{border-collapse:separate;border-spacing:0 3px;margin:2px 0 4px}
+table.pg td{padding:2px 8px;vertical-align:middle}
+table.pg td.l{background:var(--rose2);border-radius:10px;font-family:Itim;min-width:88px;white-space:nowrap}
+.key{font-size:14px;display:inline-flex;gap:14px;align-items:center;background:#fff8e1;border-radius:10px;padding:1px 12px;margin-bottom:4px;flex-wrap:wrap}
+.key span{display:inline-flex;align-items:center;gap:4px}
+.tw{overflow-x:auto}
+table.d{border-collapse:separate;border-spacing:0;margin:4px 0 6px;font-size:14.5px;border:2px solid #f3bfd0;border-radius:12px;overflow:hidden}
+table.d th,table.d td{padding:4px 12px;text-align:center;border-right:1.5px solid #fbe1ea;border-top:1.5px solid #fbe1ea;white-space:nowrap}
+table.d tr:first-child th{border-top:0}
+table.d th{background:var(--mint);font-family:Itim;font-weight:400}
+table.d td.l,table.d th.l{text-align:left}
+.tally{display:inline-flex;gap:10px;align-items:center}
+.ch{display:grid;grid-template-columns:1fr;gap:3px;font-size:15px}
+@media(min-width:620px){.ch.two{grid-template-columns:1fr 1fr}}
+.ch b{font-family:Itim;font-weight:400;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffc9d9;margin-right:6px;font-size:13px}
+.end{display:flex;gap:14px;align-items:center;margin-top:12px}
+.end .say{border:2.5px dashed var(--rose);font-family:Itim;font-size:17px}
+.kq{display:grid;grid-template-columns:38px 84px 1fr;gap:10px;align-items:start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:7px;font-size:15px}
+.kq .n{width:34px;height:34px;border-radius:50%;background:var(--rose);color:#fff;font-family:Itim;font-size:18px;display:grid;place-items:center}
+.kq .a{font-family:Itim;font-size:19px;background:var(--mint);border-radius:12px;text-align:center;padding:2px 4px}
+.kq small{display:block;color:#a07f90;font-size:13px}
+.trap{display:inline-block;background:#ffc9d9;border-radius:8px;padding:0 8px;font-size:13.5px;margin-top:3px}
+.kl{font-family:Itim;font-size:18px;margin:14px 0 6px}
+.foot{font-size:13px;color:#a07f90;margin-top:12px}
+@media(max-width:600px){.top>svg,.cover svg{width:64px;height:64px}.cover{grid-template-columns:72px 1fr;padding:10px 14px 10px 6px}.top{grid-template-columns:64px 1fr}.q{padding-left:50px}.num{width:32px;height:32px;font-size:17px}.kq{grid-template-columns:34px 1fr}.kq>div:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style></head><body>
+<div class="wrap">
+ <section id="home">
+  <div class="cover"><div id="owlc"></div><div><h1>คณิตชาลิน ชุดฝึก</h1><p>ชุดฝึกคณิตแนวข้อสอบแข่งขัน · เลือกชั้น แล้วแตะชุดที่จะทำ</p></div></div>
+  <div class="modes" role="group" aria-label="เลือกโหมด"><button id="md-p" aria-pressed="true">ชุดฝึก</button><button id="md-e" aria-pressed="false">ข้อสอบย้อนหลัง</button></div>
+  <div class="tabs" role="group" aria-label="เลือกชั้น">
+   <button class="tab" id="t-p2" aria-pressed="true">ป.2</button>
+   <button class="tab" id="t-p3" aria-pressed="false">ป.3</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="gnote">แต่ละชุดมี 18 ข้อ 3 ระดับ ตอบในแอปแล้วกดตรวจคำตอบได้ ส่วนไฟล์ PDF สำหรับพิมพ์อยู่ในแชตกับ Claude</p>
+ </section>
+ <section id="exam" hidden>
+  <div class="bar"><button class="back" id="eback">← ข้อสอบทั้งหมด</button></div>
+  <div class="paper" id="epaper"></div>
+ </section>
+ <section id="view" hidden>
+  <div class="bar">
+   <button class="back" id="back">← ชุดทั้งหมด</button>
+   <div class="seg" role="group" aria-label="โจทย์หรือเฉลย"><button id="m-q" aria-pressed="true">โจทย์</button><button id="m-k" aria-pressed="false">เฉลย</button></div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+ </section>
+</div>
+<script src="helpers.js"></script>
+<script src="exams/data.js"></script>
+<script>
+{
+const ORDER=['T1','T2','T3','P1','P2','U1','G1','C1','M1'];
+const GR={p2:'ป.2',p3:'ป.3'};
+const CACHE={};
+let grade='p2', cur=null, mode='q', ANS={}, hmode='p';
+try{if(localStorage.getItem('kc-hmode')==='e')hmode='e'}catch(e){}
+const AKEY=()=>`kc-ans-${grade}-${cur}`;
+function loadAns(){try{ANS=JSON.parse(localStorage.getItem(AKEY())||'{}')}catch(e){ANS={}}}
+function saveAns(){try{localStorage.setItem(AKEY(),JSON.stringify(ANS))}catch(e){}}
+const norm=x=>String(x).replace(/[\s,]/g,'').replace(/^ชั้น/,'').replace(/[บาทคนตัวข้อ]+$/,'').replace(/\.0+$/,'');
+try{const g=localStorage.getItem('kc-grade');if(g&&GR[g])grade=g;}catch(e){}
+document.getElementById('owlc').innerHTML=owl(96,'read');
+
+function load(g,code){
+ const k=g+code; if(CACHE[k])return Promise.resolve(CACHE[k]);
+ return new Promise((res,rej)=>{const s=document.createElement('script');s.src=`sets/${g}/${code}.js`;
+  s.onload=()=>{CACHE[k]=SETS[code];delete SETS[code];res(CACHE[k]);};s.onerror=rej;document.head.appendChild(s);});
+}
+async function loadGrade(g){for(const c of ORDER)await load(g,c);}
+
+function renderHome(){
+ document.getElementById('t-p2').setAttribute('aria-pressed',grade==='p2');
+ document.getElementById('t-p3').setAttribute('aria-pressed',grade==='p3');
+ document.getElementById('md-p').setAttribute('aria-pressed',hmode==='p');
+ document.getElementById('md-e').setAttribute('aria-pressed',hmode==='e');
+ const grid=document.getElementById('grid');
+ if(hmode==='e'){renderExamList(grid);return;}
+ document.getElementById('gnote').textContent='แต่ละชุดมี 18 ข้อ 3 ระดับ ตอบในแอปแล้วกดตรวจคำตอบได้ ส่วนไฟล์ PDF สำหรับพิมพ์อยู่ในแชตกับ Claude';
+ grid.innerHTML=ORDER.map(c=>{const X=CACHE[grade+c];if(!X)return'';
+  return `<button class="card" data-c="${c}"><span class="cat">${X.cat}</span><h3>${X.title}</h3><span class="meta"><span class="pill">${X.qs.length} ข้อ</span><span class="pill m">${X.min} นาที</span></span></button>`;}).join('');
+}
+const LVN=X=>[['lv1','⭐ ระดับ 1 · '+X.lv[0],'read'],['lv2','🌱 ระดับ 2 · '+X.lv[1],'think'],['lv3','🎀 ระดับ 3 · ท้าทาย','cheer']];
+function sheetHTML(X){
+ const LV=LVN(X),n=X.qs.length;let h='';
+ if(mode==='q'){
+  h+=`<div class="top">${owl(88,'read')}<div><div class="sub">คณิตชาลิน · ${GR[grade]} · ${X.cat}</div><h2>${X.title}</h2><div class="chips"><span class="chip">${n} ข้อ</span><span class="chip">${X.min} นาที</span></div></div></div>`;
+  h+=`<div class="bubble">${owl(54,'wink')}<div class="say">ฮูกฮูบอกว่า: ${X.tip}</div></div>`;
+  X.qs.forEach((q,i)=>{
+   if(i%6===0){const L=LV[i/6];h+=`<div class="lvrow">${owl(44,L[2])}<div class="lv ${L[0]}">${L[1]} <small>ข้อ ${i+1}–${i+6}</small></div></div>`;}
+   let body=q.t;
+   const v=ANS[i]||'';
+   if(q.c)body+=`<div class="ch${q.c.every(o=>o.replace(/<[^>]+>/g,'').length<26)?' two':''}">${q.c.map((o,k)=>`<button class="opt" data-i="${i}" data-k="${TH[k]}" aria-pressed="${v===TH[k]}"><b>${TH[k]}</b>${o}</button>`).join('')}</div>`;
+   const box=q.c?`<span class="left" id="sel${i}">${v?'เลือก '+v:'แตะเลือกคำตอบด้านบน'}</span>`:`<input class="box" id="a${i}" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="คำตอบข้อ ${i+1}" value="${v.replace(/"/g,'')}">${q.u||''}`;
+   h+=`<div class="q" id="q${i}"><div class="num">${i+1}</div><div>${body}</div><div class="ans">ตอบ ${box}<span class="mark" hidden></span></div></div>`;
+  });
+  h+=`<div class="checkrow"><button class="big" id="check">ตรวจคำตอบ</button><button class="ghost" id="clear">ล้างคำตอบ</button></div><div id="result"></div>`;
+  h+=`<div class="end">${owl(80,'cheer')}<div class="say">ทำครบแล้วกดตรวจคำตอบได้เลย!<br><span style="font-size:14px;color:#c94f78">ถูก 6 ข้อ = 1 ดาว · 12 ข้อ = 2 ดาว · 16 ข้อขึ้นไป = 3 ดาว</span></div></div>`;
+ }else{
+  h+=`<div class="top ktop">${owl(84,'cheer')}<div><div class="sub">เฉลยพร้อมวิธีคิด · ${GR[grade]} · ${X.cat}</div><h2>${X.title}</h2></div></div>`;
+  X.qs.forEach((q,i)=>{
+   if(i%6===0)h+=`<div class="kl">${LV[i/6][1]}</div>`;
+   const w=q.w.replace(/<small>กับดัก:\s*([^<]*)<\/small>/,'<br><span class="trap">⚠️ กับดัก: $1</span>');
+   h+=`<div class="kq"><div class="n">${i+1}</div><div class="a">${q.a}</div><div>${w}${q.r?`<small>แนว ${/^\d/.test(q.r)?'TEDET ':''}${q.r}</small>`:''}</div></div>`;
+  });
+  h+=`<div class="foot">โจทย์ทุกข้อแต่งขึ้นใหม่${X.note?' · '+X.note:''}</div>`;
+ }
+ return h;
+}
+function renderView(){
+ const X=CACHE[grade+cur];if(!X)return;
+ document.getElementById('m-q').setAttribute('aria-pressed',mode==='q');
+ document.getElementById('m-k').setAttribute('aria-pressed',mode==='k');
+ loadAns();const sh=document.getElementById('sheet');sh.innerHTML=sheetHTML(X);
+ // move each table.d into its scroll wrapper
+ sh.querySelectorAll('table.d').forEach(t=>{const w=document.createElement('div');w.className='tw';t.before(w);w.appendChild(t);});
+}
+function route(){
+ const h=(location.hash||'').slice(1);
+ const m=h.match(/^(p2|p3)-(T1|T2|T3|P1|P2|U1|G1|C1|M1)-(q|k)$/);
+ const home=document.getElementById('home'),view=document.getElementById('view'),exam=document.getElementById('exam');
+ const E=EXAMS.find(x=>x.id===h&&x.key);
+ stopTimer();
+ if(E){home.hidden=true;view.hidden=true;exam.hidden=false;renderExam(E);window.scrollTo(0,0);return;}
+ exam.hidden=true;
+ if(m){grade=m[1];cur=m[2];mode=m[3];loadGrade(grade).then(()=>{home.hidden=true;view.hidden=false;renderView();window.scrollTo(0,0);});}
+ else{view.hidden=true;home.hidden=false;loadGrade(grade).then(renderHome);}
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h;}
+document.getElementById('t-p2').addEventListener('click',()=>{grade='p2';try{localStorage.setItem('kc-grade',grade)}catch(e){};loadGrade(grade).then(renderHome);});
+document.getElementById('t-p3').addEventListener('click',()=>{grade='p3';try{localStorage.setItem('kc-grade',grade)}catch(e){};loadGrade(grade).then(renderHome);});
+document.getElementById('grid').addEventListener('click',e=>{const x=e.target.closest('.ex.on');if(x){go(x.dataset.id);return;}const b=e.target.closest('.card');if(b)go(`${grade}-${b.dataset.c}-q`);});
+document.getElementById('md-p').addEventListener('click',()=>{hmode='p';try{localStorage.setItem('kc-hmode','p')}catch(e){};loadGrade(grade).then(renderHome);});
+document.getElementById('md-e').addEventListener('click',()=>{hmode='e';try{localStorage.setItem('kc-hmode','e')}catch(e){};renderHome();});
+document.getElementById('eback').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);route();});
+document.getElementById('back').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);route();});
+document.getElementById('m-q').addEventListener('click',()=>go(`${grade}-${cur}-q`));
+document.getElementById('m-k').addEventListener('click',()=>go(`${grade}-${cur}-k`));
+const sheet=document.getElementById('sheet');
+sheet.addEventListener('input',e=>{const t=e.target;if(!t.matches('input.box'))return;ANS[t.dataset.i]=t.value;saveAns();});
+sheet.addEventListener('click',e=>{
+ const o=e.target.closest('.opt');
+ if(o){const i=o.dataset.i;ANS[i]=o.dataset.k;saveAns();
+  o.parentElement.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===o));
+  document.getElementById('sel'+i).textContent='เลือก '+o.dataset.k;return;}
+ if(e.target.id==='check')check();
+ if(e.target.id==='clear'){ANS={};saveAns();renderView();}
+});
+function check(){
+ const X=CACHE[grade+cur];let ok=0,blank=0;
+ X.qs.forEach((q,i)=>{const el=document.getElementById('q'+i),m=el.querySelector('.mark'),v=ANS[i]||'';
+  el.classList.remove('ok','no');
+  if(!String(v).trim()){blank++;m.hidden=true;return;}
+  const right=norm(v)===norm(q.a);if(right)ok++;
+  el.classList.add(right?'ok':'no');m.hidden=false;m.textContent=right?'✓ ถูก':'✗ คำตอบคือ '+q.a;});
+ const st=ok>=16?3:ok>=12?2:ok>=6?1:0;
+ const stars=[0,1,2].map(k=>star(k<st?'#f5b82e':'#fff')).join('');
+ const msg=st===3?'สุดยอดเลย!':st===2?'เก่งมาก ลองดูข้อที่ผิดอีกนิดนะ':st===1?'ดีแล้ว ลองทำข้อที่ผิดใหม่อีกรอบนะ':'ไม่เป็นไร ค่อย ๆ ทำใหม่อีกรอบนะ';
+ document.getElementById('result').innerHTML=`<div class="result">${owl(70,st>=2?'cheer':'think')}<div><div class="sc">${ok} / ${X.qs.length}</div><div>${stars}</div><div style="font-family:Itim">${msg}</div>${blank?`<div class="left">ยังไม่ได้ตอบ ${blank} ข้อ</div>`:''}</div></div>`;
+ document.getElementById('result').scrollIntoView({behavior:'smooth',block:'center'});
+}
+const CN={C:'🧮 การคำนวณ',M:'✖️ คูณ–หาร',U:'📏 การวัด',P:'📊 จำนวนและแบบรูป',T:'🧠 คิดวิเคราะห์',G:'🔷 เรขาคณิต'};
+const PR={C:['C1'],M:['M1'],U:['U1'],P:['P1','P2'],T:['T1','T2','T3'],G:['G1']};
+const GN={p2:'ป.2',p3:'ป.3'};
+function hist(id){try{return JSON.parse(localStorage.getItem('kc-h-'+id)||'[]')}catch(e){return[]}}
+function renderExamList(grid){
+ document.getElementById('gnote').textContent='ทำจากข้อสอบตัวจริง (พิมพ์หรือเปิดไฟล์ทางการ) แล้วกรอกคำตอบในกระดาษคำตอบของแอป · สนามที่ยังไม่มีเฉลยทางการจะเปิดได้เมื่อได้ไฟล์เฉลย';
+ const list=EXAMS.filter(x=>x.grade===grade);
+ grid.innerHTML=list.length?list.map(x=>{const hs=hist(x.id);const best=hs.length?Math.max(...hs.map(r=>r.s)):null;
+  return `<button class="ex ${x.key?'on':'off'}" data-id="${x.id}" ${x.key?'':'aria-disabled="true"'}><span class="org">${x.org} · ${GN[x.grade]}</span><h3>ปี ${x.year}</h3><span>${x.round||'ข้อสอบ'} · ${x.n} ข้อ · ${x.min} นาที</span>${x.key?(best!==null?`<span class="best">ดีที่สุด ${best}/${x.n} · ทำแล้ว ${hs.length} ครั้ง</span>`:'<span class="best">พร้อมทำ</span>'):'<span class="pill">รอไฟล์เฉลยทางการ</span>'}</button>`;}).join(''):'<p class="note">ยังไม่มีข้อสอบย้อนหลังของชั้นนี้ ส่งไฟล์ข้อสอบพร้อมเฉลยให้ Claude เพื่อเพิ่มได้</p>';
+}
+let TM=null,left=0,running=false,EX=null,EA={};
+function stopTimer(){if(TM){clearInterval(TM);TM=null;}running=false;}
+function fmt(t){const m=Math.floor(t/60),s=t%60;return `${m}:${String(s).padStart(2,'0')}`;}
+function tick(){left--;const el=document.getElementById('tt');if(el){el.textContent=fmt(Math.max(left,0));document.getElementById('tbox').classList.toggle('late',left<=600);}
+ if(left<=0){stopTimer();const b=document.getElementById('tbtn');if(b)b.textContent='หมดเวลา';}}
+function renderExam(E){
+ EX=E;try{EA=JSON.parse(localStorage.getItem('kc-ea-'+E.id)||'{}')}catch(e){EA={}}
+ left=E.min*60;const hs=hist(E.id);
+ const cells=Array.from({length:E.n},(_,i)=>`<label class="cell" id="c${i}"><span class="no">${i+1}</span><input inputmode="decimal" autocomplete="off" data-i="${i}" aria-label="คำตอบข้อ ${i+1}" value="${(EA[i]||'').replace(/"/g,'')}"><span class="fix" hidden></span></label>`).join('');
+ document.getElementById('epaper').innerHTML=`<div class="exhead">${owl(80,'read')}<div><div class="sub" style="font-family:Itim;color:#c94f78">กระดาษคำตอบ · ${E.org} · ${GN[E.grade]}</div><h2>ข้อสอบปี ${E.year}${E.round?' · '+E.round:''}</h2><div class="chips"><span class="chip">${E.n} ข้อ</span><span class="chip">${E.min} นาที</span></div></div></div>
+ <div class="tools"><a class="link" href="${E.paper}" target="_blank" rel="noopener">📄 เปิดข้อสอบตัวจริง</a>
+ <div class="timer" id="tbox"><span>⏱</span><span class="t" id="tt">${fmt(left)}</span><button id="tbtn">เริ่มจับเวลา</button></div></div>
+ <div class="bubble">${owl(50,'wink')}<div class="say">ทำในกระดาษข้อสอบก่อน แล้วกรอกเฉพาะคำตอบที่นี่ ${E.note?'· '+E.note:''}</div></div>
+ <div class="sheetgrid" id="sg">${cells}</div>
+ <div class="checkrow"><button class="big" id="esend">ส่งคำตอบ</button><button class="ghost" id="eclear">ล้างคำตอบ</button></div>
+ <div id="erep"></div>${hs.length?`<p class="hist">ประวัติ: ${hs.slice(-5).map(r=>`${r.d} ได้ ${r.s}/${E.n}`).join(' · ')}</p>`:''}`;
+}
+const ep=document.getElementById('epaper');
+ep.addEventListener('input',e=>{const t=e.target;if(t.dataset.i===undefined)return;EA[t.dataset.i]=t.value;try{localStorage.setItem('kc-ea-'+EX.id,JSON.stringify(EA))}catch(_){}});
+ep.addEventListener('click',e=>{
+ const id=e.target.id;
+ if(id==='tbtn'){if(left<=0)return;if(running){stopTimer();e.target.textContent='จับเวลาต่อ';}else{running=true;TM=setInterval(tick,1000);e.target.textContent='พัก';}}
+ if(id==='eclear'){EA={};try{localStorage.removeItem('kc-ea-'+EX.id)}catch(_){};renderExam(EX);}
+ if(id==='esend')grade_();
+ const g=e.target.closest('.gopr');if(g){grade=EX.grade;go(`${EX.grade}-${g.dataset.c}-q`);}
+});
+function grade_(){
+ const E=EX;let ok=0;const by={};
+ for(let i=0;i<E.n;i++){const c=E.cats[i];by[c]=by[c]||{t:0,o:0};by[c].t++;
+  const v=EA[i]||'',cell=document.getElementById('c'+i),fx=cell.querySelector('.fix');cell.classList.remove('ok','no');
+  const right=String(v).trim()!==''&&norm(v)===norm(E.key[i]);if(right){ok++;by[c].o++;}
+  cell.classList.add(right?'ok':'no');fx.hidden=right;fx.textContent=right?'':'→ '+E.key[i];}
+ stopTimer();
+ const used=E.min*60-left;const d=new Date();const ds=`${d.getDate()}/${d.getMonth()+1}`;
+ try{const hs=hist(E.id);hs.push({d:ds,s:ok,t:used});localStorage.setItem('kc-h-'+E.id,JSON.stringify(hs.slice(-20)))}catch(_){}
+ const order=Object.keys(by).sort((a,b)=>by[a].o/by[a].t-by[b].o/by[b].t);
+ const weak=order.filter(c=>by[c].o/by[c].t<0.6);
+ const pct=Math.round(ok/E.n*100);
+ document.getElementById('erep').innerHTML=`<div class="rep"><div class="sum">${owl(70,pct>=60?'cheer':'think')}<div><div class="sc">${ok} / ${E.n}</div><div style="font-family:Itim">ถูก ${pct}%${running||used>0?` · ใช้เวลา ${fmt(used)} นาที`:''}</div></div></div>
+ <div><div class="kl">คะแนนแยกตามหมวด</div><div class="bars">${order.map(c=>{const r=by[c].o/by[c].t;return `<div class="brow"><span>${CN[c]}</span><div class="track"><div class="fill ${r>=.8?'good':r>=.5?'mid':''}" style="width:${Math.max(r*100,3)}%"></div></div><span class="v">${by[c].o}/${by[c].t}</span></div>`}).join('')}</div></div>
+ ${weak.length?`<div><div class="kl">ฝึกต่อหมวดที่ยังอ่อน</div>${weak.map(c=>PR[c].map(p=>`<button class="gopr" data-c="${p}">${CN[c]} · ชุดฝึก ${p}</button>`).join('')).join('')}</div>`:'<div class="kl">ทุกหมวดผ่านเกณฑ์ เยี่ยมมาก! 🎉</div>'}</div>`;
+ document.getElementById('erep').scrollIntoView({behavior:'smooth',block:'start'});
+}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:' && !/claude\.ai|claudeusercontent/.test(location.host)){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
