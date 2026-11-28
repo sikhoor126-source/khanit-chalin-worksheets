@@ -66,17 +66,17 @@ table.d td.l,table.d th.l{text-align:left}
 </style></head><body>
 <div id="root"></div>
 <script src="helpers.js"></script>
-<script src="sets/T1.js"></script><script src="sets/T2.js"></script><script src="sets/T3.js"></script>
-<script src="sets/P1.js"></script><script src="sets/P2.js"></script><script src="sets/U1.js"></script>
-<script src="sets/G1.js"></script><script src="sets/C1.js"></script><script src="sets/M1.js"></script>
 <script>
-const [code,mode]=location.hash.slice(1).split('-');
+const [grade,code,mode]=location.hash.slice(1).split('-');
+const GR={p2:'ป.2',p3:'ป.3'}[grade];
+const sc=document.createElement('script');sc.src=`sets/${grade}/${code}.js`;sc.onload=render;document.head.appendChild(sc);
+function render(){
 const X=SETS[code];
 const LV=[['lv1','⭐ ระดับ 1 · '+X.lv[0],'read'],['lv2','🌱 ระดับ 2 · '+X.lv[1],'think'],['lv3','🎀 ระดับ 3 · ท้าทาย','cheer']];
 const n=X.qs.length;
 let h='';
 if(mode==='q'){
- h+=`<div class="top">${owl(108,'read')}<div><div class="sub">คณิตชาลิน · ชุดฝึกแนวข้อสอบ TEDET ป.2 · ${X.cat}</div><h1>${X.title}</h1>
+ h+=`<div class="top">${owl(108,'read')}<div><div class="sub">คณิตชาลิน · ชุดฝึกแนวข้อสอบแข่งขัน ${GR} · ${X.cat}</div><h1>${X.title}</h1>
   <div class="chips"><span class="chip">${n} ข้อ</span><span class="chip">${X.min} นาที</span><span class="chip">3 ระดับ</span></div></div></div>`;
  h+=`<div class="meta"><div class="field">ชื่อ</div><div class="field">วันที่</div><div class="field">ได้ดาว ${star('#fff')}${star('#fff')}${star('#fff')}</div></div>`;
  h+=`<div class="bubble">${owl(58,'wink')}<div class="say">ฮูกฮูบอกว่า: ${X.tip}</div></div>`;
@@ -89,14 +89,15 @@ if(mode==='q'){
  });
  h+=`<div class="end">${owl(84,'cheer')}<div class="say">ทำครบแล้ว เก่งมาก! ระบายดาวที่หัวกระดาษตามคะแนนนะ<br><span style="font-size:14px;color:#c94f78">ถูก 6 ข้อ = 1 ดาว · 12 ข้อ = 2 ดาว · 16 ข้อขึ้นไป = 3 ดาว</span></div></div>`;
 }else{
- h+=`<div class="top ktop">${owl(100,'cheer')}<div><div class="sub">เฉลยพร้อมวิธีคิด · คณิตชาลิน · ${X.cat}</div><h1>${X.title}</h1>
+ h+=`<div class="top ktop">${owl(100,'cheer')}<div><div class="sub">เฉลยพร้อมวิธีคิด · คณิตชาลิน ${GR} · ${X.cat}</div><h1>${X.title}</h1>
   <div class="chips"><span class="chip" style="border-color:#5fb89a">สำหรับผู้ปกครอง</span></div></div></div>`;
  X.qs.forEach((q,i)=>{
   if(i%6===0)h+=`<div class="kl">${LV[i/6][1]}</div>`;
   let w=q.w.replace(/<small>กับดัก:\s*([^<]*)<\/small>/,'<br><span class="trap">⚠️ กับดัก: $1</span>');
   h+=`<div class="kq"><div class="n">${i+1}</div><div class="a">${q.a}</div><div>${w}${q.r?`<small>แนว ${/^\d/.test(q.r)?'TEDET ':''}${q.r}</small>`:''}</div></div>`;
  });
- h+=`<div class="foot">โจทย์ทุกข้อแต่งขึ้นใหม่ ข้อที่ระบุ “แนว” ใช้เปิดข้อสอบจริงปีและข้อนั้นเทียบได้</div>`;
+ h+=`<div class="foot">โจทย์ทุกข้อแต่งขึ้นใหม่${X.note?" · "+X.note:" ข้อที่ระบุ “แนว” ใช้เปิดข้อสอบจริงปีและข้อนั้นเทียบได้"}</div>`;
 }
-document.getElementById('root').innerHTML=h;
+document.getElementById('root').innerHTML=h;window.__done=1;
+}
 </script></body></html>
