@@ -222,6 +222,7 @@ table.d td.l,table.d th.l{text-align:left}
 <script src="helpers.js"></script>
 <script src="exams/data.js"></script>
 <script src="gen.js"></script>
+<script src="gen2.js"></script>
 <script src="gen3.js"></script>
 <script>
 {
@@ -407,8 +408,10 @@ function hist(id){try{return JSON.parse(localStorage.getItem('kc-h-'+id)||'[]')}
 const DCAT={ALL:'🌈 ผสมทุกหมวด',EX:'🎯 ตามแนวข้อสอบ',W:'📝 โจทย์ปัญหา',C:'🧮 การคำนวณ',M:'✖️ คูณ–หาร',F:'🍕 เศษส่วน',U:'📏 การวัด',P:'📊 จำนวนและแบบรูป',T:'🧠 คิดวิเคราะห์',G:'🔷 เรขาคณิต'};
 const SRC={ALL:'ทุกสนาม',T:'TEDET',A:'ASMOPSS',I:'สสวท.'};
 const gensFor=g=>(window.GEN||[]).filter(G=>!G.only||G.only===g);
-const exTypes=()=>grade==='p3'&&window.TYPES?Object.keys(TYPES).filter(t=>gensFor(grade).some(G=>G.ty===t)):[];
-const tyW=t=>{const w=TYPES[t].w;return DS.src==='ALL'||!DS.src?w.T+w.A+w.I:w[DS.src];};
+const TY=()=>grade==='p3'?window.TYPES:grade==='p2'?window.TYPES2:null;
+const exTypes=()=>TY()?Object.keys(TY()).filter(t=>gensFor(grade).some(G=>G.ty===t&&G.only===grade)):[];
+const tyW=t=>{const w=TY()[t].w;return DS.src==='ALL'||!DS.src?(w.T||0)+(w.A||0)+(w.I||0):(w[DS.src]||0);};
+const srcFor=()=>grade==='p2'?['ALL','T','A']:['ALL','T','A','I'];
 const CODECAT=c=>c[0]==='W'?'W':c[0]==='T'?'T':c[0]==='P'?'P':c[0];
 let DS={cat:'ALL',n:5,lv:0,gen:true,src:'ALL'};
 try{Object.assign(DS,JSON.parse(localStorage.getItem('kc-drill')||'{}'))}catch(e){}
@@ -418,15 +421,16 @@ function renderDrillSetup(grid){
  const gcats=new Set(gensFor(grade).map(G=>G.cat));
  const cats=Object.keys(DCAT).filter(k=>k==='ALL'||(k==='EX'?exTypes().length>0:ORD(grade).some(c=>CODECAT(c)===k)||gcats.has(k)));
  if(!cats.includes(DS.cat))DS.cat='ALL';
+ if(!srcFor().includes(DS.src||'ALL'))DS.src='ALL';
  const chip=(grp,val,label,on)=>`<button class="chipb" data-g="${grp}" data-v="${val}" aria-pressed="${on}">${label}</button>`;
  const ex=DS.cat==='EX';
  const genOK=DS.cat==='ALL'||gcats.has(DS.cat);
  const onlyGen=!ORD(grade).some(c=>CODECAT(c)===DS.cat)&&DS.cat!=='ALL';
  let exBox='';
  if(ex){const ts=exTypes().filter(t=>tyW(t)>0).sort((a,b)=>tyW(b)-tyW(a));
-  exBox=`<div><div class="lab">สนามสอบ</div><div class="opts">${Object.keys(SRC).map(k=>chip('src',k,SRC[k],(DS.src||'ALL')===k)).join('')}</div>
+  exBox=`<div><div class="lab">สนามสอบ</div><div class="opts">${srcFor().map(k=>chip('src',k,SRC[k],(DS.src||'ALL')===k)).join('')}</div>
   <div class="small">สุ่มแนวโจทย์ไม่ซ้ำกันในชุดเดียว แนวที่ออกบ่อยในสนามที่เลือกจะถูกสุ่มบ่อยกว่า ตัวเลขและเรื่องราวแต่งใหม่ทุกครั้ง</div>
-  <details class="tymap"><summary>ดูแนวโจทย์ทั้งหมด ${ts.length} แนว</summary><ul>${ts.map(t=>`<li><span>${TYPES[t].n}</span><span class="dots">${'●'.repeat(Math.min(3,Math.round(tyW(t)/(DS.src==='ALL'||!DS.src?3:1))))||'○'}</span></li>`).join('')}</ul></details></div>`;}
+  <details class="tymap"><summary>ดูแนวโจทย์ทั้งหมด ${ts.length} แนว</summary><ul>${ts.map(t=>`<li><span>${TY()[t].n}</span><span class="dots">${'●'.repeat(Math.min(3,Math.round(tyW(t)/(DS.src==='ALL'||!DS.src?(grade==='p2'?2:3):1))))||'○'}</span></li>`).join('')}</ul></details></div>`;}
  grid.innerHTML=`<div class="drill"><h3>📝 แบบฝึกหัด ${GR[grade]}</h3>
  <div><div class="lab">หมวด</div><div class="opts">${cats.map(k=>chip('cat',k,DCAT[k],DS.cat===k)).join('')}</div></div>
  ${exBox}
@@ -453,8 +457,8 @@ function startExam(){
  let ts=exTypes().filter(t=>tyW(t)>0);const qs=[];const used=[];
  for(let k=0;k<DS.n;k++){if(!ts.length)ts=exTypes().filter(t=>tyW(t)>0&&!used.slice(-5).includes(t));
   const t=wpick(ts,tyW);ts=ts.filter(x=>x!==t);used.push(t);
-  const G=pick1(gensFor(grade).filter(G=>G.ty===t));const q=G.f(grade);
-  q.t=`<div class="tyl">🎯 ${TYPES[t].n}</div>`+q.t;qs.push(Object.assign(q,{gen:true}));}
+  const G=pick1(gensFor(grade).filter(G=>G.ty===t&&G.only===grade));const q=G.f(grade);
+  q.t=`<div class="tyl">🎯 ${TY()[t].n}</div>`+q.t;qs.push(Object.assign(q,{gen:true}));}
  return qs;
 }
 function pick1(a){return a[Math.floor(Math.random()*a.length)];}
