@@ -157,6 +157,17 @@ input.box:focus{outline:3px solid var(--rose-d);outline-offset:1px}
 .peekv{font-family:Itim;background:var(--mint);border-radius:10px;padding:2px 12px;color:var(--ink)}
 svg.i{vertical-align:middle;margin-right:2px}
 .fig{display:block;margin:4px 0 6px;max-width:100%;height:auto}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-size:.92em}
+.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:1.6px solid currentColor}
+.tyl{display:inline-block;font-family:Itim;font-size:13px;color:#7a4b8f;background:#f1ecff;border-radius:999px;padding:1px 10px;margin-bottom:4px}
+.lets{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 6px}.lets span{font:700 34px/1.1 Arial,Helvetica,sans-serif;color:var(--ink,#4a2a3f);background:#fff;border:2px solid #f3bfd0;border-radius:12px;padding:4px 14px}
+.card{display:inline-block;min-width:26px;text-align:center;border:2px solid #e86a92;border-radius:8px;padding:0 6px;background:#fff;font-family:Itim}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:1.15em;letter-spacing:2px;background:#fff8e1;border-radius:8px;padding:2px 10px}
+.ink{display:inline-block;background:#2d2d3a;color:#fff;border-radius:10px;padding:2px 10px;font-size:13px}
+.tymap{margin-top:6px;font-size:14px}.tymap summary{cursor:pointer;color:#a0527a;font-family:Itim}
+.tymap ul{list-style:none;padding:0;margin:6px 0;columns:2;column-gap:18px}.tymap li{display:flex;justify-content:space-between;gap:8px;break-inside:avoid;padding:2px 0;border-bottom:1px dashed #f3d3df}
+.tymap .dots{color:#e86a92;letter-spacing:1px;white-space:nowrap}
+@media(max-width:560px){.tymap ul{columns:1}}
 table.pg{border-collapse:separate;border-spacing:0 3px;margin:2px 0 4px}
 table.pg td{padding:2px 8px;vertical-align:middle}
 table.pg td.l{background:var(--rose2);border-radius:10px;font-family:Itim;min-width:88px;white-space:nowrap}
@@ -211,6 +222,7 @@ table.d td.l,table.d th.l{text-align:left}
 <script src="helpers.js"></script>
 <script src="exams/data.js"></script>
 <script src="gen.js"></script>
+<script src="gen3.js"></script>
 <script>
 {
 const ORDER_G={p2:['T1','T2','T3','P1','P2','U1','G1','C1','M1'],p3:['W1','W2','W3','W4','T1','T2','T3','P1','P2','U1','G1','C1','M1']};
@@ -392,21 +404,35 @@ const PR={C:['C1'],M:['M1'],U:['U1'],P:['P1','P2'],T:['T1','T2','T3'],G:['G1']};
 const GN={p2:'ป.2',p3:'ป.3'};
 function hist(id){try{return JSON.parse(localStorage.getItem('kc-h-'+id)||'[]')}catch(e){return[]}}
 
-const DCAT={ALL:'🌈 ผสมทุกหมวด',W:'📝 โจทย์ปัญหา',C:'🧮 การคำนวณ',M:'✖️ คูณ–หาร',U:'📏 การวัด',P:'📊 จำนวนและแบบรูป',T:'🧠 คิดวิเคราะห์',G:'🔷 เรขาคณิต'};
+const DCAT={ALL:'🌈 ผสมทุกหมวด',EX:'🎯 ตามแนวข้อสอบ',W:'📝 โจทย์ปัญหา',C:'🧮 การคำนวณ',M:'✖️ คูณ–หาร',F:'🍕 เศษส่วน',U:'📏 การวัด',P:'📊 จำนวนและแบบรูป',T:'🧠 คิดวิเคราะห์',G:'🔷 เรขาคณิต'};
+const SRC={ALL:'ทุกสนาม',T:'TEDET',A:'ASMOPSS',I:'สสวท.'};
+const gensFor=g=>(window.GEN||[]).filter(G=>!G.only||G.only===g);
+const exTypes=()=>grade==='p3'&&window.TYPES?Object.keys(TYPES).filter(t=>gensFor(grade).some(G=>G.ty===t)):[];
+const tyW=t=>{const w=TYPES[t].w;return DS.src==='ALL'||!DS.src?w.T+w.A+w.I:w[DS.src];};
 const CODECAT=c=>c[0]==='W'?'W':c[0]==='T'?'T':c[0]==='P'?'P':c[0];
-let DS={cat:'ALL',n:5,lv:0,gen:true};
+let DS={cat:'ALL',n:5,lv:0,gen:true,src:'ALL'};
 try{Object.assign(DS,JSON.parse(localStorage.getItem('kc-drill')||'{}'))}catch(e){}
 function saveDS(){try{localStorage.setItem('kc-drill',JSON.stringify(DS))}catch(e){}}
 function renderDrillSetup(grid){
  document.getElementById('gnote').textContent='แอปสุ่มโจทย์จากคลังของชั้นนี้ ข้อที่เพิ่งทำจะไม่ถูกสุ่มซ้ำจนกว่าจะวนครบ · โจทย์สุ่มตัวเลขสร้างใหม่ทุกครั้ง';
- const cats=Object.keys(DCAT).filter(k=>k==='ALL'||ORD(grade).some(c=>CODECAT(c)===k));
+ const gcats=new Set(gensFor(grade).map(G=>G.cat));
+ const cats=Object.keys(DCAT).filter(k=>k==='ALL'||(k==='EX'?exTypes().length>0:ORD(grade).some(c=>CODECAT(c)===k)||gcats.has(k)));
+ if(!cats.includes(DS.cat))DS.cat='ALL';
  const chip=(grp,val,label,on)=>`<button class="chipb" data-g="${grp}" data-v="${val}" aria-pressed="${on}">${label}</button>`;
- const genOK=['ALL','C','M','W'].includes(DS.cat);
+ const ex=DS.cat==='EX';
+ const genOK=DS.cat==='ALL'||gcats.has(DS.cat);
+ const onlyGen=!ORD(grade).some(c=>CODECAT(c)===DS.cat)&&DS.cat!=='ALL';
+ let exBox='';
+ if(ex){const ts=exTypes().filter(t=>tyW(t)>0).sort((a,b)=>tyW(b)-tyW(a));
+  exBox=`<div><div class="lab">สนามสอบ</div><div class="opts">${Object.keys(SRC).map(k=>chip('src',k,SRC[k],(DS.src||'ALL')===k)).join('')}</div>
+  <div class="small">สุ่มแนวโจทย์ไม่ซ้ำกันในชุดเดียว แนวที่ออกบ่อยในสนามที่เลือกจะถูกสุ่มบ่อยกว่า ตัวเลขและเรื่องราวแต่งใหม่ทุกครั้ง</div>
+  <details class="tymap"><summary>ดูแนวโจทย์ทั้งหมด ${ts.length} แนว</summary><ul>${ts.map(t=>`<li><span>${TYPES[t].n}</span><span class="dots">${'●'.repeat(Math.min(3,Math.round(tyW(t)/(DS.src==='ALL'||!DS.src?3:1))))||'○'}</span></li>`).join('')}</ul></details></div>`;}
  grid.innerHTML=`<div class="drill"><h3>📝 แบบฝึกหัด ${GR[grade]}</h3>
  <div><div class="lab">หมวด</div><div class="opts">${cats.map(k=>chip('cat',k,DCAT[k],DS.cat===k)).join('')}</div></div>
+ ${exBox}
  <div><div class="lab">จำนวนข้อ</div><div class="opts">${[3,5,10,15].map(n=>chip('n',n,n+' ข้อ',DS.n===n)).join('')}</div></div>
- <div><div class="lab">ระดับ</div><div class="opts">${[[0,'ผสม'],[1,'⭐ ง่าย'],[2,'🌱 กลาง'],[3,'🎀 ท้าทาย']].map(([v,l])=>chip('lv',v,l,DS.lv===v)).join('')}</div></div>
- <div><div class="lab">โจทย์สุ่มตัวเลข</div><div class="opts">${chip('gen',1,'🎲 ใส่ด้วย',DS.gen&&genOK)}${chip('gen',0,'ไม่ใส่',!DS.gen||!genOK)}</div>${genOK?'':'<div class="small">หมวดนี้ยังไม่มีโจทย์สุ่มตัวเลข ใช้โจทย์จากคลังอย่างเดียว</div>'}</div>
+ ${ex?'':`<div><div class="lab">ระดับ</div><div class="opts">${[[0,'ผสม'],[1,'⭐ ง่าย'],[2,'🌱 กลาง'],[3,'🎀 ท้าทาย']].map(([v,l])=>chip('lv',v,l,DS.lv===v)).join('')}</div></div>
+ <div><div class="lab">โจทย์สุ่มตัวเลข</div><div class="opts">${onlyGen?chip('gen',1,'🎲 ใส่ด้วย',true):chip('gen',1,'🎲 ใส่ด้วย',DS.gen&&genOK)+chip('gen',0,'ไม่ใส่',!DS.gen||!genOK)}</div>${onlyGen?'<div class="small">หมวดนี้เป็นโจทย์สุ่มตัวเลขทั้งหมด</div>':genOK?'':'<div class="small">หมวดนี้ยังไม่มีโจทย์สุ่มตัวเลข ใช้โจทย์จากคลังอย่างเดียว</div>'}</div>`}
  <button class="big go" id="dstart">เริ่มทำ ${DS.n} ข้อ</button></div>`;
 }
 function seenKey(){return 'kc-seen-'+grade}
@@ -422,29 +448,45 @@ function buildUnits(){
    else units.push({id:code+':'+i,qs:[q]});});});
  return units;
 }
+function wpick(items,wf){const tot=items.reduce((a,x)=>a+wf(x),0);let r=Math.random()*tot;for(const x of items){r-=wf(x);if(r<=0)return x;}return items[items.length-1];}
+function startExam(){
+ let ts=exTypes().filter(t=>tyW(t)>0);const qs=[];const used=[];
+ for(let k=0;k<DS.n;k++){if(!ts.length)ts=exTypes().filter(t=>tyW(t)>0&&!used.slice(-5).includes(t));
+  const t=wpick(ts,tyW);ts=ts.filter(x=>x!==t);used.push(t);
+  const G=pick1(gensFor(grade).filter(G=>G.ty===t));const q=G.f(grade);
+  q.t=`<div class="tyl">🎯 ${TYPES[t].n}</div>`+q.t;qs.push(Object.assign(q,{gen:true}));}
+ return qs;
+}
+function pick1(a){return a[Math.floor(Math.random()*a.length)];}
 function startDrill(){
+ if(DS.cat==='EX'){const qs=startExam();
+  const X={drill:true,cat:'📝 แบบฝึกหัด · 🎯 ตามแนวข้อสอบ'+(DS.src&&DS.src!=='ALL'?' '+SRC[DS.src]:''),title:`แนวข้อสอบ${DS.src&&DS.src!=='ALL'?' '+SRC[DS.src]:''} ${qs.length} ข้อ`,min:qs.length*3,tip:'แต่ละข้อเป็นคนละแนวโจทย์ ดูชื่อแนวที่หัวข้อ · ส่งทีละข้อได้เลย ผิดลองใหม่ได้ 1 ครั้ง',lv:[],qs,note:'โจทย์แต่งใหม่ตามแนวที่พบในข้อสอบจริง ตัวเลขสุ่มทุกครั้ง'};
+  return openDrill(X);}
  const units=buildUnits();let seen=getSeen();
  let fresh=units.filter(u=>!seen.includes(u.id));
- const genOK=DS.gen&&['ALL','C','M','W'].includes(DS.cat);
- const gens=(window.GEN||[]).filter(G=>(DS.cat==='ALL'||G.cat===DS.cat)&&(!DS.lv||G.lv===DS.lv));
- const nGen=genOK&&gens.length?Math.max(1,Math.round(DS.n*(units.length?0.4:1))):0;
+ const gens=gensFor(grade).filter(G=>(DS.cat==='ALL'||G.cat===DS.cat)&&(!DS.lv||G.lv===DS.lv));
+ const genOK=(DS.gen||!units.length)&&gens.length>0;
+ const nGen=genOK?Math.max(1,Math.round(DS.n*(units.length?0.4:1))):0;
  if(fresh.length<DS.n-nGen){seen=seen.filter(id=>!units.some(u=>u.id===id));fresh=units.slice();}
  shuffle(fresh);const picked=[];const ids=[];
  for(const u of fresh){if(picked.length>=DS.n-nGen)break;if(picked.length+u.qs.length>DS.n-nGen+1)continue;picked.push(...u.qs);ids.push(u.id);}
- const gq=[];for(let k=0;k<DS.n-picked.length&&gens.length;k++){const G=gens[k%gens.length===0?Math.floor(Math.random()*gens.length):Math.floor(Math.random()*gens.length)];gq.push(Object.assign(G.f(grade),{gen:true}));}
+ const gq=[];for(let k=0;k<DS.n-picked.length&&gens.length&&(genOK||!picked.length);k++){const G=pick1(gens);gq.push(Object.assign(G.f(grade),{gen:true}));}
  // keep linked pairs together while mixing
  const blocks=[];for(let i=0;i<picked.length;i++){const q=picked[i];if(/(?:ในข้อ|เหมือนข้อ)ก่อนหน้า/.test(q.t)&&blocks.length){blocks[blocks.length-1].push(q);}else blocks.push([q]);}
  gq.forEach(q=>blocks.push([q]));shuffle(blocks);
  const qs=blocks.flat().slice(0,Math.max(DS.n,blocks.flat().length));
  setSeen(seen.concat(ids));
  const X={drill:true,cat:'📝 แบบฝึกหัด · '+DCAT[DS.cat],title:`${DCAT[DS.cat].replace(/^\S+\s/,'')} ${qs.length} ข้อ`,min:qs.length*3,tip:'ส่งทีละข้อได้เลย ผิดลองใหม่ได้ 1 ครั้ง · กด ✏️ ทดเลข ถ้าต้องคิดหลายขั้นนะ',lv:[],qs,note:'แบบฝึกหัดสุ่มจากคลังโจทย์และโจทย์สุ่มตัวเลข'};
+ openDrill(X);
+}
+function openDrill(X){
  CACHE[grade+'DR']=X;cur='DR';mode='q';
  try{localStorage.removeItem(`kc-ans-${grade}-DR`)}catch(e){}
  document.getElementById('home').hidden=true;document.getElementById('exam').hidden=true;document.getElementById('view').hidden=false;
  renderView();window.scrollTo(0,0);
 }
 document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.chipb');
- if(b){const g=b.dataset.g,v=b.dataset.v;DS[g]=g==='cat'?v:g==='gen'?v==='1':+v;saveDS();renderHome();return;}
+ if(b){const g=b.dataset.g,v=b.dataset.v;DS[g]=g==='cat'||g==='src'?v:g==='gen'?v==='1':+v;saveDS();renderHome();return;}
  if(e.target.id==='dstart')startDrill();});
 function renderExamList(grid){
  document.getElementById('gnote').textContent='ทำจากข้อสอบตัวจริง (พิมพ์หรือเปิดไฟล์ทางการ) แล้วกรอกคำตอบในกระดาษคำตอบของแอป · สนามที่ยังไม่มีเฉลยทางการจะเปิดได้เมื่อได้ไฟล์เฉลย';
